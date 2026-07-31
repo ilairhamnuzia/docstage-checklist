@@ -1,0 +1,706 @@
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
+  :root{
+    --ground:#F4F6F9; --panel:#FFFFFF; --ink:#1B2430; --muted:#5A6675;
+    --line:#E1E6EC; --accent:#0E7C7B; --done:#2F855A; --cli:#B7791F; --eu:#6B46C1;
+    --bar:#0E7C7B; --barbg:#E1E6EC;
+    --font: 'Poppins', ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --ground:#11151B; --panel:#1A212B; --ink:#E7ECF2; --muted:#9AA6B4; --line:#2A323D; --accent:#4FD1C5; --barbg:#2A323D; }
+  }
+  :root[data-theme="light"]{ --ground:#F4F6F9; --panel:#FFFFFF; --ink:#1B2430; --muted:#5A6675; --line:#E1E6EC; --accent:#0E7C7B; --barbg:#E1E6EC; }
+  :root[data-theme="dark"]{ --ground:#11151B; --panel:#1A212B; --ink:#E7ECF2; --muted:#9AA6B4; --line:#2A323D; --accent:#4FD1C5; --barbg:#2A323D; }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--font);line-height:1.5;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:920px;margin:0 auto;padding:36px 20px 90px;}
+  .eyebrow{text-transform:uppercase;letter-spacing:.14em;font-size:12px;font-weight:700;color:var(--accent);margin:0 0 6px;}
+  h1{font-size:27px;margin:0 0 6px;letter-spacing:-.01em;}
+  .lede{color:var(--muted);margin:0 0 20px;max-width:62ch;}
+  .bar-wrap{position:sticky;top:0;background:var(--ground);padding:12px 0 14px;z-index:5;border-bottom:1px solid var(--line);margin-bottom:8px;}
+  .bar-row{display:flex;align-items:center;gap:12px;font-size:14px;font-weight:600;}
+  .bar{flex:1;height:10px;background:var(--barbg);border-radius:99px;overflow:hidden;}
+  .bar > i{display:block;height:100%;width:0;background:var(--bar);border-radius:99px;transition:width .25s;}
+  .legend{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 0;font-size:12px;color:var(--muted);}
+  .tag{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:99px;vertical-align:middle;}
+  .tag.voce{background:rgba(14,124,123,.15);color:var(--accent);}
+  .tag.cli{background:rgba(183,121,31,.16);color:var(--cli);}
+  .tag.eu{background:rgba(107,70,193,.15);color:var(--eu);}
+  section{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:16px 18px;margin:16px 0;}
+  section > h2{font-size:17px;margin:0 0 4px;}
+  section > .sub{color:var(--muted);font-size:13px;margin:0 0 12px;}
+  ul{list-style:none;margin:0;padding:0;}
+  li{display:flex;gap:11px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line);}
+  li:first-child{border-top:none;}
+  li input{margin-top:3px;width:17px;height:17px;flex:none;accent-color:var(--accent);cursor:pointer;}
+  li label{cursor:pointer;font-size:14.5px;}
+  li .note{display:block;color:var(--muted);font-size:12.5px;margin-top:2px;}
+  li.done label{color:var(--muted);text-decoration:line-through;}
+  .itembody{flex:1;min-width:0;display:flex;align-items:flex-start;gap:8px;cursor:pointer;border-radius:8px;padding:2px 4px;margin:-2px -4px;transition:background .12s;}
+  .itembody:hover{background:rgba(14,124,123,.06);}
+  .itembody>label{flex:1;cursor:pointer;}
+  .cbadge{flex:none;font-size:12px;color:var(--muted);white-space:nowrap;}
+  .chev{flex:none;color:var(--muted);font-size:18px;line-height:1.2;opacity:.5;}
+  .itemrow{display:flex;gap:8px;align-items:flex-start;justify-content:space-between;}
+  .notebtn{flex:none;background:none;border:1px solid var(--line);border-radius:7px;cursor:pointer;font-size:13px;line-height:1;padding:3px 7px;color:var(--muted);}
+  .notebtn.has{border-color:var(--cli);color:var(--cli);background:rgba(183,121,31,.10);}
+  .notewrap{margin-top:8px;background:var(--ground);border:1px solid var(--line);border-radius:10px;padding:10px;}
+  .thread{display:flex;flex-direction:column;gap:8px;margin-bottom:9px;}
+  .cmt{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:7px 10px;}
+  .cmta{font-size:11px;color:var(--muted);font-weight:600;margin-bottom:2px;}
+  .cdel{float:right;background:none;border:none;color:var(--muted);cursor:pointer;font-size:12px;line-height:1;padding:0 2px;}
+  .cdel:hover{color:#c0392b;}
+  .cmtt{font-size:13.5px;white-space:pre-wrap;word-break:break-word;}
+  .empty{font-size:12.5px;color:var(--muted);}
+  .addrow{display:flex;gap:6px;}
+  .ncmt{flex:1;min-width:0;font:inherit;font-size:13px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);}
+  .nsend{flex:none;font:inherit;font-size:13px;font-weight:600;padding:8px 14px;border:none;border-radius:8px;background:var(--accent);color:#fff;cursor:pointer;}
+  /* FAB */
+  #fab{position:fixed;right:24px;bottom:24px;z-index:9000;width:58px;height:58px;border-radius:50%;border:none;cursor:pointer;
+       background:linear-gradient(135deg,#0E7C7B,#4FD1C5);color:#fff;font-size:30px;line-height:1;font-weight:400;
+       box-shadow:0 6px 20px rgba(14,124,123,.45), 0 0 0 1px rgba(255,255,255,.08), 0 0 26px 2px rgba(79,209,197,.55);
+       transition:transform .15s, box-shadow .2s;}
+  #fab:hover{transform:translateY(-2px) scale(1.04);box-shadow:0 10px 28px rgba(14,124,123,.55), 0 0 34px 6px rgba(79,209,197,.7);}
+  #fab:active{transform:scale(.97);}
+  .modal{position:fixed;inset:0;z-index:9500;background:rgba(10,14,20,.55);display:flex;align-items:center;justify-content:center;padding:20px;}
+  .modalcard{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;width:420px;max-width:94vw;box-shadow:0 20px 60px rgba(0,0,0,.35);}
+  .modalcard h3{margin:0 0 12px;font-size:18px;}
+  .modalcard label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin:10px 0 4px;text-transform:uppercase;letter-spacing:.05em;}
+  .modalcard textarea,.modalcard input,.modalcard select{width:100%;box-sizing:border-box;font:inherit;font-size:14px;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:var(--ground);color:var(--ink);}
+  .modalcard textarea{min-height:64px;resize:vertical;}
+  .modalact{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;}
+  .modalact button{font:inherit;font-size:14px;font-weight:600;padding:9px 16px;border-radius:9px;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink);}
+  .modalact .primary{border:none;background:var(--accent);color:#fff;}
+  /* filtro */
+  .filters{display:flex;gap:7px;margin-top:10px;}
+  .fbtn{font:inherit;font-size:12.5px;font-weight:600;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer;}
+  .fbtn.on{background:var(--accent);color:#fff;border-color:var(--accent);}
+  .synced{font-size:12px;color:var(--done);font-weight:600;}
+  .delbtn{flex:none;background:none;border:none;color:var(--muted);cursor:pointer;font-size:15px;line-height:1;padding:2px 5px;border-radius:6px;}
+  .delbtn:hover{color:#c0392b;}
+  body.f-pend li.done, body.f-done li:not(.done){display:none;}
+  @media print{
+    #fab,#fabmodal,.tabs,.filters,#reset,#printbtn,.notebtn,.delbtn,.cdel,.addrow,.bar-row .btn{display:none !important;}
+    .notewrap{display:block !important;}
+    .bar-wrap{position:static;border:none;}
+    body{background:#fff;}
+    section{break-inside:avoid;}
+    #drawer,#drawerbg{display:none !important;}
+  }
+  /* Drawer lateral */
+  #drawerbg{position:fixed;inset:0;background:rgba(10,14,20,.4);z-index:9600;opacity:0;pointer-events:none;transition:opacity .2s;}
+  #drawerbg.open{opacity:1;pointer-events:auto;}
+  #drawer{position:fixed;top:0;right:0;height:100%;width:430px;max-width:92vw;background:var(--panel);border-left:1px solid var(--line);z-index:9700;transform:translateX(100%);transition:transform .25s;display:flex;flex-direction:column;box-shadow:-10px 0 34px rgba(0,0,0,.28);}
+  #drawer.open{transform:translateX(0);}
+  .dhead{padding:20px 20px 14px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:flex-start;}
+  .dhead h3{margin:0;font-size:16px;line-height:1.35;flex:1;font-weight:600;}
+  .dclose{background:none;border:none;font-size:20px;cursor:pointer;color:var(--muted);line-height:1;flex:none;}
+  .dbody{flex:1;overflow-y:auto;padding:16px 20px;}
+  .dbody .thread{display:flex;flex-direction:column;gap:8px;}
+  .dfoot{padding:14px 20px;border-top:1px solid var(--line);}
+  .ddel{width:100%;font:inherit;font-weight:600;font-size:14px;padding:11px;border:1px solid #e5b4b4;background:rgba(192,57,43,.08);color:#c0392b;border-radius:10px;cursor:pointer;transition:.15s;}
+  .ddel:hover{background:#c0392b;color:#fff;border-color:#c0392b;}
+  .daddrow{display:flex;gap:6px;margin-top:14px;}
+  .daddrow input{flex:1;min-width:0;font:inherit;font-size:13px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--ground);color:var(--ink);}
+  .daddrow button{flex:none;font:inherit;font-weight:600;font-size:13px;padding:9px 15px;border:none;border-radius:8px;background:var(--accent);color:#fff;cursor:pointer;}
+  .cfgcard{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:20px;}
+  .cfgcard .warn{color:var(--muted);font-size:13px;margin:0 0 14px;}
+  .btn{background:none;border:1px solid var(--line);color:var(--muted);font:inherit;font-size:12px;padding:4px 10px;border-radius:8px;cursor:pointer;}
+  h2 .cnt{font-size:12px;font-weight:600;color:var(--muted);margin-left:6px;}
+  .foot{color:var(--muted);font-size:12.5px;margin-top:20px;}
+  .tabs{display:flex;gap:8px;margin:0 0 4px;flex-wrap:wrap;}
+  .tabbtn{background:var(--panel);border:1px solid var(--line);color:var(--muted);font:inherit;font-size:14px;font-weight:600;padding:8px 14px;border-radius:10px;cursor:pointer;}
+  .tabbtn.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+  .stage{margin:0 0 12px;}
+  .stage h3{font-size:14px;margin:0 0 5px;color:var(--ink);}
+  .prop{display:inline-block;font-size:12.5px;background:var(--ground);border:1px solid var(--line);border-radius:7px;padding:3px 8px;margin:0 5px 5px 0;}
+  .wfcard{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0 0 14px;}
+  .wfcard .wfh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:2px;}
+  .wfcard .wfh b{font-size:15px;}
+  .wfcard .obj{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--accent);background:rgba(14,124,123,.12);padding:2px 8px;border-radius:99px;}
+  .wfcard .st{font-size:15px;}
+  .wfcard .trig{font-size:13px;color:var(--muted);margin:6px 0 2px;}
+  .wfcard .trig b{color:var(--ink);}
+  .wfcard ul{margin:6px 0 0;padding-left:18px;list-style:disc;}
+  .wfcard li{display:list-item;border:none;padding:2px 0;font-size:13.5px;}
+  .wfcard .uni{font-size:12px;color:var(--eu);background:rgba(107,70,193,.10);border-radius:7px;padding:5px 9px;margin-top:8px;}
+  .wfcard .st.wfdone{color:var(--done);font-weight:700;}
+  .wfcard:has(.st.wfdone){border-color:var(--done);}
+  .stage .none{color:var(--muted);font-size:12.5px;}
+  .intcode{font-family:ui-monospace,monospace;font-size:11px;color:var(--muted);}
+  section.pipe > h2{color:var(--accent);}
+</style>
+
+<div id="gate" style="position:fixed;inset:0;z-index:99999;background:#11151b;color:#e7ecf2;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;font-family:'Poppins',ui-sans-serif,system-ui,sans-serif;text-align:center;padding:20px;">
+  <div style="font-size:38px">🔒</div>
+  <div style="font-weight:700;font-size:18px">Docstage — acesso restrito</div>
+  <div style="color:#9aa6b4;font-size:13px;max-width:34ch">Digite a senha para acessar o checklist.</div>
+  <input id="gatepw" type="password" placeholder="Senha" autocomplete="off" style="padding:11px 13px;border-radius:9px;border:1px solid #2a323d;background:#1a212b;color:#e7ecf2;font-size:15px;width:220px;max-width:80vw;">
+  <button id="gatebtn" style="padding:10px 18px;border:none;border-radius:9px;background:#0E7C7B;color:#fff;font-weight:600;font-size:15px;cursor:pointer">Entrar</button>
+  <div id="gateerr" style="color:#e88;font-size:13px;visibility:hidden">Senha incorreta</div>
+</div>
+<script>
+(function(){
+  var g=document.getElementById('gate');
+  if(sessionStorage.getItem('docstage_gate')==='1'){ g.parentNode.removeChild(g); return; }
+  document.documentElement.style.overflow='hidden';
+  function tryit(){
+    if(document.getElementById('gatepw').value==='Docstage2026'){
+      sessionStorage.setItem('docstage_gate','1');
+      g.parentNode.removeChild(g);
+      document.documentElement.style.overflow='';
+    } else { document.getElementById('gateerr').style.visibility='visible'; }
+  }
+  document.getElementById('gatebtn').onclick=tryit;
+  document.getElementById('gatepw').addEventListener('keydown',function(e){ if(e.key==='Enter') tryit(); });
+  document.getElementById('gatepw').focus();
+})();
+</script>
+
+<div class="wrap">
+  <p class="eyebrow">Docstage · Implementação HubSpot · Fase 1 — Comercial e Atendimento</p>
+  <h1>Checklist do que falta — Fase 1</h1>
+  <p class="lede">Tudo pendente para fechar a Fase 1 (Comercial e Atendimento, Go-Live na S11). Abas: <b>passo a passo</b> (marcável), <b>propriedades por etapa</b> (funis mapeados no Miro) e <b>workflows</b> (arquitetura de automações). Clique no <b>💬</b> de cada tarefa para ver o <b>histórico de comentários</b> e responder — sincroniza entre você e a cliente. O botão "limpar" zera só os seus checks locais.</p>
+
+  <div class="tabs">
+    <button class="tabbtn active" data-view="check">✅ Passo a passo</button>
+    <button class="tabbtn" data-view="props">📋 Propriedades por etapa</button>
+    <button class="tabbtn" data-view="wf">⚙️ Workflows</button>
+    <button class="tabbtn" data-view="config">⚙️ Config</button>
+  </div>
+
+  <div id="view-check">
+    <div class="bar-wrap">
+      <div class="bar-row"><span id="pct">0%</span><span class="bar"><i id="fill"></i></span><span id="frac" style="color:var(--muted);font-weight:600"></span><button class="btn" id="printbtn">Imprimir/PDF</button></div>
+      <div class="legend">
+        <span><span class="tag voce">Ilai</span> ação na UI do HubSpot</span>
+        <span><span class="tag eu">Ilai</span> via API (Ilai executa)</span>
+        <span><span class="tag cli">CLIENTE</span> depende de lista/def. do cliente</span>
+        <span id="syncind" class="synced" style="display:none">🔄 sincronizado</span>
+        <span id="syncerr" style="display:none;color:#C0392B;font-weight:600">⚠ sem conexão com o servidor de sincronização — atualizações não estão sendo enviadas/recebidas</span>
+      </div>
+      <div class="filters">
+        <button class="fbtn on" data-filter="all">Todos</button>
+        <button class="fbtn" data-filter="pend">Pendentes</button>
+        <button class="fbtn" data-filter="done">Concluídos</button>
+      </div>
+    </div>
+    <div id="app"></div>
+  </div>
+
+  <div id="view-props" style="display:none">
+    <p class="sub" style="color:var(--muted);font-size:13px;margin:6px 0 14px">Funis mapeados a partir do quadro Miro (ver <code>Mapeamento-Etapas-Propriedades.md</code>). Marque cada propriedade como <b>obrigatória</b> na UI: Configurações › Objetos › [objeto] › Pipelines › editar etapa › Definir propriedades obrigatórias. <code>[nome_interno]</code> = nome técnico já confirmado no CRM; sem colchetes = propriedade ainda não confirmada/criada. Há uma legenda amarela do Miro que ficou ilegível no export (baixa resolução) — pedir ao Pietro acesso direto ao board ou novo export focado nessa área.</p>
+    <div id="propsapp"></div>
+  </div>
+
+  <div id="view-wf" style="display:none">
+    <p class="sub" style="color:var(--muted);font-size:13px;margin:6px 0 14px">Arquitetura de automações da Fase 1, derivada do mapeamento de funis. Cada card = 1 fluxo de trabalho. 🟢 = já feito/parcial · ⬜ = a montar.</p>
+    <div id="wfapp"></div>
+  </div>
+
+  <div id="view-config" style="display:none">
+    <div class="cfgcard">
+      <h2 style="margin:0 0 6px;font-size:17px;">Configurações</h2>
+      <p class="warn">Ações administrativas. Use com cuidado — afetam suas marcações locais.</p>
+      <button class="btn" id="reset" style="border-color:#e5b4b4;color:#c0392b;">Limpar todas as marcações (local)</button>
+      <p class="warn" style="margin-top:14px;">Identifique-se (aparece nos comentários):</p>
+      <div style="display:flex;gap:6px;"><input id="cfgname" placeholder="Seu nome" style="flex:1;font:inherit;font-size:14px;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:var(--ground);color:var(--ink);"><button class="btn" id="cfgnamesave">Salvar</button></div>
+    </div>
+  </div>
+
+  <div id="drawerbg"></div>
+  <aside id="drawer">
+    <div class="dhead"><h3 id="dtitle"></h3><button class="dclose" id="dclose">✕</button></div>
+    <div class="dbody">
+      <div id="dthread"></div>
+      <div class="daddrow"><input id="dcmt" placeholder="Comentar / responder…"><button id="dsend">Enviar</button></div>
+    </div>
+    <div class="dfoot"><button class="ddel" id="ddelete">🗑 Apagar tarefa</button></div>
+  </aside>
+
+  <button id="fab" title="Adicionar tarefa">+</button>
+  <div id="fabmodal" class="modal" style="display:none">
+    <div class="modalcard">
+      <h3>Nova tarefa</h3>
+      <label>Descrição</label>
+      <textarea id="ntask" placeholder="O que precisa ser feito?"></textarea>
+      <label>Responsável</label>
+      <select id="nowner"><option value="voce">Ilai</option><option value="cli">Cliente</option></select>
+      <label>Área (opcional)</label>
+      <input id="narea" placeholder="ex.: Marketing, Pré-vendas, Atendimento…">
+      <div class="modalact">
+        <button id="ncancel">Cancelar</button>
+        <button id="nadd" class="primary">Adicionar</button>
+      </div>
+    </div>
+  </div>
+
+  <p class="foot">Também disponível: <b>Handoff - Docstage.docx</b> (escopo completo) e <b>Mapeamento-Etapas-Propriedades.md</b> (funis do Miro).</p>
+</div>
+
+<script>
+const DATA = [
+ {t:"0 · Fundações e kickoff", s:"Setup inicial do projeto — antes de qualquer construção de pipeline.", items:[
+   ["Kickoff com Pietro, Monalisa e Felipe Gonçalves — alinhar escopo, cronograma e canal de comunicação","voce"],
+   ["Criar os 7 times operacionais no HubSpot (Comercial, Registro/Licenciamento, BPO Financeiro, Fiscal/Contábil, DP, Relacionamento, Financeiro op.)","voce","Hoje só existe o time 'Tecnologia' (Leonardo, Matheus) — os times comerciais/atendimento ainda não foram criados."],
+   ["Estruturar grupo de WhatsApp do projeto com Pietro, Monalisa, Felipe Gonçalves e o consultor designado","voce"],
+   ["Validar lista de domínios, contas de anúncio (Meta, Google) e número de WhatsApp principal","cli"],
+   ["Travar 1ª reunião técnica com Dmitry até o fim da S2 — entender a API do app Docstage e contratos de sincronização (crítico para não escorregar a Fase 2)","voce"],
+   ["Mapeamento inicial dos funis via quadro Miro — etapas e propriedades transcritas","done","Mapeamento-Etapas-Propriedades.md — 8 funis documentados; falta só a legenda amarela ilegível no export."],
+ ]},
+ {t:"1 · Workflows (automações)", s:"Alinhado 1:1 com a aba ⚙️ Workflows — marcar aqui conclui o card lá. Detalhes de cada um na aba Workflows.", items:[
+   ["WF1 · Entrada e Roteamento (por origem/canal + anti-duplicação + rodízio de SDR)","voce",null,"wf1"],
+   ["WF2 · Qualificação — Cadência WhatsApp SDR (M1 a M10)","voce",null,"wf2"],
+   ["WF3 · Desqualificação automática (e-mails já criados; falta o gatilho automático)","voce","3 e-mails de desqualificação já publicados (genérico, fora da região, não é médico) — falta ligar ao workflow.","wf3"],
+   ["WF4 · Criação automática de Negócio (SQL) ao Closer validar o fit","voce",null,"wf4"],
+   ["WF5 · SLA de Proposta e Contrato (cobrança WhatsApp a cada 7 dias / perda em 3 meses)","voce",null,"wf5"],
+   ["WF6 · Handoff de Onboarding — Consolidado (grupo WhatsApp + reuniões + validação de nº de empresas)","voce",null,"wf6"],
+   ["WF7 · Handoff de Onboarding — Jovem Médico (ticket de transferência + kit de boas-vindas + nutrição)","voce",null,"wf7"],
+   ["WF8 · Status Financeiro e Residência (alertas de fim de residência e vencimento de certificado digital)","voce",null,"wf8"],
+   ["WF9 · Atendimento — Triagem e Roteamento via Bot WhatsApp","voce",null,"wf9"],
+   ["WF10 · Atendimento — CSAT e Reabertura de ticket","voce",null,"wf10"],
+ ]},
+ {t:"2 · Marketing", s:"", items:[
+   ["Captação e padronização de origens de lead por vertical e canal","voce","Propriedades Origem/Suborigem já existem no Contato; falta padronizar os valores por vertical."],
+   ["Segmentação automática da base por perfil (PJ médica consolidada, recém-formada, demais verticais)","voce","Propriedade 'Momento da carreira' já existe; falta a automação de segmentação."],
+   ["Fluxos de nutrição por estágio da jornada","voce"],
+   ["Gestão de blog e landing pages via Content Hub","voce"],
+   ["Captação e gestão de leads de eventos presenciais e podcasts","cli"],
+   ["Modelo de atribuição multi-touch e relatórios de ROI por campanha","voce"],
+   ["Gestão de mídia paga com tracking de ROI por criativo e palavra-chave","voce"],
+   ["Gestão de redes sociais (social publishing e analytics)","voce"],
+   ["Tracking de SEO e visibilidade em mecanismos de IA","voce"],
+   ["Relatórios de jornada completa do lead (Marketing → Vendas → CS)","voce"],
+   ["E-mails de desqualificação automática já criados e publicados (genérico / fora da região / não é médico)","done"],
+ ]},
+ {t:"3 · Pré-vendas (LDR/SDR)", s:"", items:[
+   ["Pipeline de qualificação por vertical (Contabilidade/BPO, Registro, Patrimonial)","voce","Hoje o funil Lead → MQL → SAL → SQL mapeado no Miro ainda não existe como pipeline dedicado no CRM."],
+   ["Roteamento automático de leads por origem e vertical","voce"],
+   ["Cadências de e-mail e tarefas por perfil de lead","voce","Cadência WhatsApp M1–M10 já mapeada; falta montar no CRM (ver WF2)."],
+   ["SLA de primeiro contato com geração automática de tarefa em caso de atraso","voce"],
+   ["Relatórios de conversão por sequência e por vertical","voce"],
+   ["Lista completa de motivos de desqualificação e critérios de fit por vertical","cli"],
+   ["Propriedades de qualificação do lead já criadas (Origem, Suborigem, Nível de decisão, Datas de reunião agendada/confirmada, Motivo de saída da contabilidade anterior)","done"],
+ ]},
+ {t:"4 · Vendas", s:"", items:[
+   ["Pipeline PJ Médica Consolidada (CIED) — ciclo longo","voce","Hoje existe só um pipeline único ('Pipeline de Vendas'); falta separar por vertical."],
+   ["Pipeline PJ Médica Recém-formada — ciclo curto","voce"],
+   ["Pipeline Contábil / BPO Fiscal","voce"],
+   ["Pipeline Registro Empresarial","voce"],
+   ["Atividades automáticas por etapa e alertas de oportunidades paradas","voce"],
+   ["Gravação de reuniões com transcrição e resumo via Breeze","voce"],
+   ["Handoff automatizado para CS e Operações ao fechar negócio","voce","Fluxos de onboarding (Consolidado e Jovem Médico) já mapeados no Miro; faltam implementar (ver WF6/WF7)."],
+   ["Etapas do pipeline comercial já renomeadas conforme o funil real (Reunião realizada → Proposta comercial enviada → Proposta aceita → Contrato enviado → Negócio ganho / Perdido)","done"],
+   ["Propriedades do negócio já criadas (motivos de perda, anexos de proposta/contrato, datas por etapa, dores percebidas pelo Closer, perfil do cliente)","done"],
+ ]},
+ {t:"5 · Customer Success", s:"", items:[
+   ["Pipeline de onboarding e ativação por vertical","voce","Os dois fluxos de onboarding (Consolidado e Jovem Médico) já estão mapeados no Miro; faltam virar pipeline."],
+   ["Atividades recorrentes (reuniões trimestrais, renovações)","voce"],
+   ["Gestão de upsell e cross-sell","voce"],
+   ["Customer Portal com branding Docstage e subdomínio próprio","voce"],
+   ["NPS estruturado com alerta automático para detratores","voce"],
+ ]},
+ {t:"6 · Atendimento (substituição do Zendesk e Octadesk)", s:"Prioridade comercial: destrava a redução de ~R$40k/mês em ferramentas. Não atrasar o Go-Live (S11) — Zendesk/Octadesk só podem ser cancelados depois.", items:[
+   ["Inbox unificada de WhatsApp (Meta Cloud API) + e-mail","voce","Hoje existe só o 'Pipeline de Atendimento' com estágios padrão do HubSpot (New/Cliente Respondeu), ainda não personalizados."],
+   ["Detecção de colisão (evitar duas pessoas atendendo o mesmo ticket)","voce"],
+   ["Filas individuais por atendente e filas por time operacional","voce"],
+   ["Triagem automática e roteamento via IA","voce"],
+   ["Resolução automática de tickets simples via Breeze Customer Agent","voce"],
+   ["Categorização automática (assunto e sentimento)","voce"],
+   ["Mensagens proativas via WhatsApp API","voce"],
+   ["CSAT personalizado","voce"],
+   ["Múltiplos números de WhatsApp conectados","cli"],
+   ["Lembretes e notificações de retorno","voce"],
+ ]},
+];
+
+const app=document.getElementById('app');
+const KEY='docstage_checklist_v1';
+const NKEY='docstage_notes_v1';
+let state=JSON.parse(localStorage.getItem(KEY)||'{}');
+let notes=JSON.parse(localStorage.getItem(NKEY)||'{}');
+let hidden=JSON.parse(localStorage.getItem('docstage_hidden')||'[]');
+function saveHidden(){ localStorage.setItem('docstage_hidden',JSON.stringify(hidden)); }
+function normalizeNotes(){ Object.keys(notes).forEach(k=>{ if(typeof notes[k]==='string'){ notes[k]= notes[k].trim()?[{a:'—',t:notes[k],ts:Date.now()}]:[]; } }); }
+normalizeNotes();
+function esc(s){return (s==null?'':(''+s)).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
+function fmtTs(ts){try{var d=new Date(ts);return d.toLocaleDateString('pt-BR')+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});}catch(e){return '';}}
+function authorColor(n){var p=['#0E7C7B','#B7791F','#2F855A','#6B46C1','#C0392B','#0891B2','#D53F8C'];n=(n||'');var h=0;for(var i=0;i<n.length;i++)h=(h*31+n.charCodeAt(i))>>>0;return p[h%p.length];}
+function renderThread(iid){var a=notes[iid];if(!Array.isArray(a)||!a.length)return '<div class="empty">Sem comentários ainda.</div>';return a.map(function(c,ix){var col=authorColor(c.a);return '<div class="cmt" style="border-left:3px solid '+col+'"><div class="cmta" style="color:'+col+'">'+esc(c.a)+' <span style="color:var(--muted)">· '+fmtTs(c.ts)+'</span><button class="cdel" data-cdel="'+iid+'" data-ix="'+ix+'" title="Apagar comentário">✕</button></div><div class="cmtt">'+esc(c.t)+'</div></div>';}).join('');}
+let id=0; const keyToId={}; const taskMeta={};
+DATA.forEach(sec=>{
+  const el=document.createElement('section');
+  el.innerHTML=`<h2>${sec.t}<span class="cnt" data-cnt></span></h2>`+(sec.s?`<p class="sub">${sec.s}</p>`:'');
+  const ul=document.createElement('ul');
+  sec.items.forEach(it=>{
+    const [txt,owner,note,key]=it;
+    const iid='i'+(id++);
+    if(key) keyToId[key]=iid;
+    if(hidden.indexOf(iid)>=0) return;
+    const done= owner==='done';
+    const checked = done || state[iid];
+    const li=document.createElement('li');
+    if(checked) li.classList.add('done');
+    const tag = done? '' : `<span class="tag ${owner}">${owner==='cli'?'CLIENTE':'Ilai'}</span> `;
+    const nArr = Array.isArray(notes[iid])?notes[iid]:[];
+    const hasNote = nArr.length>0;
+    taskMeta[iid]={title:txt, kind: done?'done':'baked'};
+    li.innerHTML=`<input type="checkbox" ${checked?'checked':''} ${done?'disabled':''} data-id="${iid}">
+      <div class="itembody" data-open="${iid}">
+        <label>${tag}${txt}${note?`<span class="note">${note}</span>`:''}</label>
+        <span class="cbadge" data-badge="${iid}">${hasNote?'💬 '+nArr.length:''}</span>
+        <span class="chev">›</span>
+      </div>`;
+    ul.appendChild(li);
+  });
+  el.appendChild(ul);
+  app.appendChild(el);
+});
+
+function refresh(){
+  const boxes=[...document.querySelectorAll('input[type=checkbox]')];
+  const total=boxes.length, done=boxes.filter(b=>b.checked).length;
+  const p=Math.round(done/total*100);
+  document.getElementById('pct').textContent=p+'%';
+  document.getElementById('fill').style.width=p+'%';
+  document.getElementById('frac').textContent=done+'/'+total;
+  document.querySelectorAll('section').forEach(sec=>{
+    const bs=[...sec.querySelectorAll('input')];
+    sec.querySelector('[data-cnt]').textContent=' '+bs.filter(b=>b.checked).length+'/'+bs.length;
+  });
+}
+app.addEventListener('change',e=>{
+  if(e.target.type!=='checkbox')return;
+  const idv=e.target.dataset.id;
+  state[idv]=e.target.checked;
+  localStorage.setItem(KEY,JSON.stringify(state));
+  e.target.closest('li').classList.toggle('done',e.target.checked);
+  refresh(); updateWFStatus(); pushRemote();
+});
+app.addEventListener('click',e=>{
+  if(e.target.closest('input[type=checkbox]')) return;
+  const body=e.target.closest('.itembody'); if(!body) return;
+  if(body.dataset.open) openDrawer(body.dataset.open);
+});
+function getUser(){ let u=localStorage.getItem('docstage_user'); if(!u){ u=(prompt('Seu nome (aparece nos comentários):')||'').trim()||'Anônimo'; localStorage.setItem('docstage_user',u);} return u; }
+function updateBadge(iid){ var b=document.querySelector('.cbadge[data-badge="'+iid+'"]'); var n=Array.isArray(notes[iid])?notes[iid].length:0; if(b) b.textContent=n?'💬 '+n:''; }
+document.getElementById('printbtn').addEventListener('click',()=>window.print());
+document.getElementById('reset').addEventListener('click',()=>{
+  if(!confirm('Limpar todas as marcações?'))return;
+  state={};localStorage.removeItem(KEY);
+  document.querySelectorAll('input[type=checkbox]:not([disabled])').forEach(b=>{b.checked=false;b.closest('li').classList.remove('done');});
+  refresh(); updateWFStatus();
+});
+refresh();
+
+// ---- Propriedades por etapa (funis mapeados no Miro) ----
+const PROPS=[
+ {p:"Funil 1 — Canais de Entrada (origem do lead)", st:[
+   ["Todos os canais",["Origem [origem] — valores prováveis: Meta/Google Ads, Eventos (QR Code), Eventos (Estande), Orgânico/Instagram, Indicação de médicos, Indicação de parceiros — lista exata do dropdown a confirmar","Suborigem [suborigem]"]],
+ ]},
+ {p:"Funil 2 — Qualificação (Lead → MQL → SAL → SQL)", st:[
+   ["Contato chega / Já tem negócio aberto? (encerra e notifica se sim)",[]],
+   ["É médico? / Possui clínica ou consultório? → vira MQL",["É médico?","Possui clínica ou consultório? [possui_clinica]"]],
+   ["SDR valida dados (inconsistente = desqualifica)",[]],
+   ["SAL — Cadência WhatsApp M1 a M10 (ver WF2)",[]],
+   ["Conectado → Reunião Agendada [data_da_reuniao_agendada_lead] → Reunião Confirmada [data_da_reuniao_confirmada_lead]",[]],
+   ["Closer valida fit → SQL (cria Negócio automaticamente)",["Nível de decisão [nivel_de_decisao]","Principais dores percebidas pelo Closer [principais_dores_percebida_pelo_closser]"]],
+   ["📋 Propriedades identificadas no funil",["Origem [origem]","Motivo de desqualificação","Motivo de volta à nutrição","Motivo da saída da contabilidade anterior [motivo_da_saida_da_antiga_contabilidade]"]],
+ ]},
+ {p:"Funil 3 — Comercial (Negócio) — Pipeline de Vendas", st:[
+   ["Negócio criado (Reunião Realizada) → Proposta Comercial Enviada [data_da_proposta_comercial_envaida]",[]],
+   ["Negociação/Ajustes → Proposta Aceita [data_da_proposta_aceita]",[]],
+   ["Contrato Enviado [data_do_contratato_enviado] → cobrança via WhatsApp a cada 7 dias",[]],
+   ["Contrato Assinado [data_do_contrato_assinado] → Negócio Ganho",["Anexo do contrato assinado [anexo_do_contrato_assinado]"]],
+   ["Perdido (recusa definitiva ou desistência após 3 meses de cobrança)",["Motivos de perda [motivos_de_perda]","Aprofundamento do motivo de perda [aprofundamento_do_motivo_de_perda]"]],
+   ["📋 Propriedades identificadas no funil",["Anexo de proposta enviada [anexo_de_proposta_enviada]","Anexo do contrato enviado [anexo_do_contrato_enviado]","Ciclo de cobrança (3 meses) — nome exato do campo não confirmado"]],
+ ]},
+ {p:"Funil 4 — Onboarding: Negócio Ganho (Consolidado)", st:[
+   ["Criação de Grupo de WhatsApp",[]],
+   ["Reunião de Onboarding Gerencial — Agendada → Concluída",[]],
+   ["E-mail de formalização automático + tarefa de envio de material",[]],
+   ["Reunião de Onboarding Operacional",[]],
+   ["Nº de empresas vendido = cadastrado? (divergente → alerta de ajuste)",["Nº de empresas vendido","Nº de empresas cadastrado"]],
+   ["Onboarding Completo → Acompanhamento 90 dias → Segue para CX Consolidado",[]],
+ ]},
+ {p:"Funil 5 — Onboarding: Negócio Ganho (Jovem Médico)", st:[
+   ["Confirmação de Contrato Assinado",[]],
+   ["Abertura de Ticket — Transferência Contábil",[]],
+   ["Onboarding Online/Virtual + kit de boas-vindas (e-mail + WhatsApp automático)",[]],
+   ["Acompanhamento — nutrição a cada 2 meses",[]],
+   ["Onboarding Completo → Segue para CX Jovem Médico",[]],
+ ]},
+ {p:"Funil 6 — Pós-venda / CX (Status Financeiro e Residência)", st:[
+   ["Cliente comunica mudança → time atualiza Status Financeiro e/ou Contábil",["Status Financeiro — valores confirmados: Residente, Congelado (deve existir um padrão 'Ativo' não nomeado explicitamente)"]],
+   ["Se Residente: preenche datas de início/fim (alerta 2 semanas antes do fim)",["Data de Início da Residência","Data de Fim da Residência"]],
+   ["Se Congelado: tag cruzada visível para Registro, Fiscal e Atendimento",[]],
+   ["Transferência Entrada/Saída → checklist de documentos + passagem por Fiscal/Registro",["Transferência Entrada/Saída"]],
+   ["Certificado Digital vencendo → alerta 1 semana antes",["Certificado Digital (vencimento)"]],
+ ]},
+ {p:"Funil 8 — Atendimento (Bot WhatsApp / Ticket de Suporte)", st:[
+   ["Mensagem recebida (número Consolidado) → mensagem padrão de apresentação",[]],
+   ["É cliente consolidado? → fila prioritária (urgente) ou atendimento geral",["É cliente consolidado?","Prioridade — valor observado: urgente"]],
+   ["Atendente identifica a demanda → delega à área (atribuição automática)",["Área responsável"]],
+   ["SLA por área — lembretes automáticos até resolver",["SLA / tempo de resposta — rótulos observados: <24h / >24h"]],
+   ["Resolve e envia CSAT",["CSAT"]],
+   ["Cliente retorna após >24h → novo ticket, mesmo fluxo",[]],
+ ]},
+];
+const pa=document.getElementById('propsapp');
+PROPS.forEach(pi=>{
+  const s=document.createElement('section');s.className='pipe';
+  s.innerHTML=`<h2>${pi.p}</h2>`;
+  pi.st.forEach(([nome,props])=>{
+    const d=document.createElement('div');d.className='stage';
+    let inner=`<h3>${nome}</h3>`;
+    if(!props.length){inner+='<span class="none">(sem propriedades confirmadas no mapeamento)</span>';}
+    else{inner+=props.map(p=>{
+      const m=p.match(/^(.*?)(\s*\[(.*?)\])?$/);
+      return `<span class="prop">${m[1]}${m[3]?` <span class="intcode">${m[3]}</span>`:''}</span>`;
+    }).join('');}
+    d.innerHTML=inner;s.appendChild(d);
+  });
+  pa.appendChild(s);
+});
+
+// ---- Tabs ----
+document.querySelectorAll('.tabbtn').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.tabbtn').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');
+  const v=b.dataset.view;
+  ['check','props','wf','config'].forEach(k=>{document.getElementById('view-'+k).style.display = v===k?'':'none';});
+  window.scrollTo(0,0);
+}));
+
+// ---- Workflows (arquitetura da Fase 1) ----
+const WFS=[
+ {n:"WF1 · Entrada e Roteamento",obj:"Contato/Lead",st:"⬜",trig:"Quando um Contato/Lead é criado (Meta, Google Ads, Landing Page de evento, WhatsApp, indicação).",
+  acts:["Olha a Origem/Suborigem e roteia por vertical (Contabilidade/BPO, Registro, Patrimonial).","Distribui o dono por rodízio dentro da equipe de Pré-vendas (SDR).","Se o contato já tiver negócio/lead aberto, não cria outro e notifica o proprietário atual (evita duplicidade)."],
+  uni:"Um fluxo só faz: roteamento por vertical + distribuição + trava anti-duplicação."},
+ {n:"WF2 · Qualificação — Cadência WhatsApp SDR",obj:"Lead",st:"⬜",trig:"Lead validado pelo SDR (dados consistentes) entra na etapa SAL — Tentativa de Contato.",
+  acts:["Dispara a cadência automática M1 a M10 via WhatsApp.","Se o lead responder em qualquer ponto da cadência, move para 'Conectado'.","Se esgotar M10 sem resposta, desqualifica automaticamente com o motivo 'esgotou cadência'."],
+  uni:"Substitui o disparo manual das 10 mensagens da cadência."},
+ {n:"WF3 · Desqualificação automática",obj:"Lead",st:"🟢 (parcial)",trig:"Lead marcado como 'não é médico', 'fora da região' ou com dados inconsistentes.",
+  acts:["Dispara o e-mail automático de desqualificação correspondente (já existem 3 e-mails publicados: genérico, fora da região, não é médico).","Encerra o lead com o motivo registrado."],
+  uni:"E-mails já criados e publicados; falta só ligar o gatilho automático do workflow."},
+ {n:"WF4 · Criação automática de Negócio (SQL)",obj:"Lead → Negócio",st:"⬜",trig:"Closer valida o fit na reunião confirmada e aprova.",
+  acts:["Cria o Negócio automaticamente na etapa 'Reunião Realizada' do pipeline comercial.","Copia os dados relevantes do lead (Origem, Nível de decisão, dores percebidas pelo Closer)."],
+  uni:"Elimina a criação manual do negócio pelo Closer."},
+ {n:"WF5 · SLA de Proposta e Contrato",obj:"Negócio",st:"⬜",trig:"Negócio entra em 'Proposta Comercial Enviada' ou 'Contrato Enviado'.",
+  acts:["Dispara cobrança automática via WhatsApp a cada 7 dias enquanto o contrato não é assinado.","Se passar 3 meses sem assinatura, move para 'Perdido' com o motivo registrado e avisa o proprietário."],
+  uni:"Automatiza a cobrança recorrente e o fechamento por tempo esgotado."},
+ {n:"WF6 · Handoff de Onboarding — Consolidado",obj:"Negócio Ganho → CS",st:"⬜",trig:"Negócio marcado como Ganho no pipeline 'PJ Médica Consolidada'.",
+  acts:["Cria o grupo de WhatsApp do cliente.","Agenda a Reunião de Onboarding Gerencial.","Ao concluir, dispara e-mail de formalização + tarefa de envio de material.","Valida se o nº de empresas vendido bate com o cadastrado — se divergente, cria alerta de ajuste antes de fechar o onboarding."],
+  uni:"Handoff comercial → CS 100% automatizado para o ciclo longo."},
+ {n:"WF7 · Handoff de Onboarding — Jovem Médico",obj:"Negócio Ganho → CS",st:"⬜",trig:"Negócio marcado como Ganho no pipeline 'PJ Médica Recém-formada'.",
+  acts:["Confirma o contrato assinado e abre ticket de Transferência Contábil.","Dispara e-mail + WhatsApp automático com o kit de boas-vindas.","Agenda o ciclo de nutrição a cada 2 meses."],
+  uni:"Onboarding leve e escalável para o ciclo curto."},
+ {n:"WF8 · Status Financeiro e Residência",obj:"Contato/Empresa (CX)",st:"⬜",trig:"Time de CX atualiza o Status Financeiro do cliente ativo.",
+  acts:["Se 'Residente': pede Data de Início/Fim e alerta o financeiro 2 semanas antes do fim da residência.","Se 'Congelado': aplica tag cruzada visível para Registro, Fiscal e Atendimento.","Alerta 1 semana antes do vencimento do Certificado Digital."],
+  uni:"Um fluxo cobre os três gatilhos de mudança de status do cliente ativo."},
+ {n:"WF9 · Atendimento — Triagem e Roteamento",obj:"Ticket",st:"⬜",trig:"Mensagem recebida no número de WhatsApp do Consolidado (Inbox).",
+  acts:["Envia a mensagem padrão de apresentação.","Verifica se é cliente Consolidado: fila prioritária (urgente) ou atendimento geral.","Quando o atendente identifica a demanda, delega automaticamente à área responsável.","Aplica o SLA por área com lembretes automáticos até a resolução."],
+  uni:"Substitui o roteamento manual hoje feito no Zendesk/Octadesk."},
+ {n:"WF10 · Atendimento — CSAT e Reabertura",obj:"Ticket",st:"⬜",trig:"Ticket resolvido pela área responsável.",
+  acts:["Envia a pesquisa de CSAT ao resolver.","Se o cliente retornar depois de mais de 24h, abre um novo ticket no mesmo fluxo (em vez de reabrir o antigo)."],
+  uni:"Fecha o ciclo de atendimento com medição de satisfação."},
+];
+const WFKEYS={
+ "WF1 · Entrada e Roteamento":["wf1"],
+ "WF2 · Qualificação — Cadência WhatsApp SDR":["wf2"],
+ "WF3 · Desqualificação automática":["wf3"],
+ "WF4 · Criação automática de Negócio (SQL)":["wf4"],
+ "WF5 · SLA de Proposta e Contrato":["wf5"],
+ "WF6 · Handoff de Onboarding — Consolidado":["wf6"],
+ "WF7 · Handoff de Onboarding — Jovem Médico":["wf7"],
+ "WF8 · Status Financeiro e Residência":["wf8"],
+ "WF9 · Atendimento — Triagem e Roteamento":["wf9"],
+ "WF10 · Atendimento — CSAT e Reabertura":["wf10"],
+};
+const wa=document.getElementById('wfapp');
+WFS.forEach(w=>{
+  const keys=WFKEYS[w.n]||[];
+  const c=document.createElement('div');c.className='wfcard';
+  c.innerHTML=`<div class="wfh"><span class="st" data-keys="${keys.join(',')}" data-base="${w.st}">${w.st}</span> <b>${w.n}</b> <span class="obj">${w.obj}</span></div>`+
+    `<div class="trig"><b>Gatilho:</b> ${w.trig}</div>`+
+    `<ul>${w.acts.map(a=>`<li>${a}</li>`).join('')}</ul>`+
+    (w.uni?`<div class="uni">⚡ ${w.uni}</div>`:'');
+  wa.appendChild(c);
+});
+function updateWFStatus(){
+  document.querySelectorAll('.wfcard .st').forEach(el=>{
+    const keys=(el.dataset.keys||'').split(',').filter(Boolean);
+    if(!keys.length) return;
+    const done=keys.every(k=>keyToId[k]!==undefined && state[keyToId[k]]===true);
+    if(done){el.textContent='✅ Concluído';el.classList.add('wfdone');}
+    else{el.textContent=el.dataset.base;el.classList.remove('wfdone');}
+  });
+}
+updateWFStatus();
+
+/* ===== Tarefas adicionadas + FAB + filtro ===== */
+let customTasks=JSON.parse(localStorage.getItem('docstage_custom')||'[]');
+function saveCustom(){ localStorage.setItem('docstage_custom',JSON.stringify(customTasks)); }
+function renderCustom(){
+  let sec=document.getElementById('customsec'); if(sec) sec.remove();
+  if(!customTasks.length){ if(typeof applyFilter==='function') applyFilter(); return; }
+  sec=document.createElement('section'); sec.id='customsec';
+  sec.innerHTML='<h2>➕ Tarefas adicionadas <span class="cnt">'+customTasks.length+'</span></h2>';
+  const ul=document.createElement('ul');
+  customTasks.forEach(function(tk){
+    const id=tk.id, owner=tk.owner||'voce';
+    const nArr=Array.isArray(notes[id])?notes[id]:[]; const hasNote=nArr.length>0;
+    taskMeta[id]={title:tk.txt, kind:'custom'};
+    const li=document.createElement('li'); if(state[id]) li.classList.add('done');
+    li.innerHTML='<input type="checkbox" '+(state[id]?'checked':'')+' data-id="'+id+'">'
+      +'<div class="itembody" data-open="'+id+'">'
+      +'<label><span class="tag '+owner+'">'+(owner==='cli'?'CLIENTE':'Ilai')+'</span> '+esc(tk.txt)+(tk.area?' <span class="note">área: '+esc(tk.area)+'</span>':'')+'</label>'
+      +'<span class="cbadge" data-badge="'+id+'">'+(hasNote?'💬 '+nArr.length:'')+'</span>'
+      +'<span class="chev">›</span></div>';
+    ul.appendChild(li);
+  });
+  sec.appendChild(ul); document.getElementById('app').appendChild(sec);
+  if(typeof applyFilter==='function') applyFilter();
+}
+let filter='all';
+function applyFilter(){ document.body.classList.remove('f-pend','f-done'); if(filter==='pend') document.body.classList.add('f-pend'); if(filter==='done') document.body.classList.add('f-done'); }
+document.querySelectorAll('.fbtn').forEach(function(b){ b.onclick=function(){ document.querySelectorAll('.fbtn').forEach(x=>x.classList.remove('on')); b.classList.add('on'); filter=b.dataset.filter; applyFilter(); }; });
+const fab=document.getElementById('fab'), modal=document.getElementById('fabmodal');
+fab.onclick=function(){ modal.style.display='flex'; document.getElementById('ntask').focus(); };
+document.getElementById('ncancel').onclick=function(){ modal.style.display='none'; };
+modal.addEventListener('click',function(e){ if(e.target===modal) modal.style.display='none'; });
+document.getElementById('nadd').onclick=function(){
+  const t=document.getElementById('ntask').value.trim(); if(!t) return;
+  customTasks.push({id:'c'+Date.now(),txt:t,owner:document.getElementById('nowner').value,area:document.getElementById('narea').value.trim(),ts:Date.now()});
+  saveCustom();
+  document.getElementById('ntask').value=''; document.getElementById('narea').value='';
+  modal.style.display='none';
+  renderCustom(); refresh(); pushRemote();
+};
+app.addEventListener('click',function(e){
+  const cd=e.target.closest('.cdel'); if(!cd) return;
+  const iid=cd.dataset.cdel, ix=+cd.dataset.ix;
+  if(!Array.isArray(notes[iid])||!notes[iid][ix]) return;
+  if(!confirm('Apagar este comentário?')) return;
+  notes[iid].splice(ix,1);
+  localStorage.setItem(NKEY,JSON.stringify(notes));
+  const th=app.querySelector('.thread[data-thread="'+iid+'"]'); if(th) th.innerHTML=renderThread(iid);
+  const btn=app.querySelector('.notebtn[data-note="'+iid+'"]'); const n=notes[iid].length;
+  if(btn){ btn.classList.toggle('has',n>0); btn.textContent='💬'+(n?' '+n:''); }
+  pushRemote();
+});
+app.addEventListener('click',function(e){
+  const d=e.target.closest('.delbtn'); if(!d) return;
+  if(d.dataset.del){
+    if(!confirm('Excluir esta tarefa adicionada?')) return;
+    const id=d.dataset.del;
+    customTasks=customTasks.filter(x=>x.id!==id);
+    delete state[id]; delete notes[id];
+    saveCustom(); localStorage.setItem(KEY,JSON.stringify(state)); localStorage.setItem(NKEY,JSON.stringify(notes));
+    renderCustom(); refresh(); pushRemote(); return;
+  }
+  if(d.dataset.hide){
+    if(!confirm('Apagar esta tarefa?')) return;
+    const id=d.dataset.hide; if(hidden.indexOf(id)<0) hidden.push(id); saveHidden();
+    const li=d.closest('li'); if(li) li.remove();
+    refresh(); updateWFStatus(); pushRemote(); return;
+  }
+});
+/* ===== Painel lateral (drawer) ===== */
+const drawer=document.getElementById('drawer'), drawerbg=document.getElementById('drawerbg');
+function openDrawer(id){
+  const m=taskMeta[id]||{title:'Tarefa',kind:'baked'};
+  drawer.dataset.id=id;
+  document.getElementById('dtitle').textContent=m.title;
+  document.getElementById('dthread').innerHTML=renderThread(id);
+  document.getElementById('dcmt').value='';
+  drawer.classList.add('open'); drawerbg.classList.add('open');
+}
+function closeDrawer(){ drawer.classList.remove('open'); drawerbg.classList.remove('open'); drawer.dataset.id=''; }
+document.getElementById('dclose').onclick=closeDrawer;
+drawerbg.onclick=closeDrawer;
+function drawerAdd(){
+  const id=drawer.dataset.id; if(!id) return;
+  const inp=document.getElementById('dcmt'); const t=inp.value.trim(); if(!t) return;
+  if(!Array.isArray(notes[id])) notes[id]=[];
+  notes[id].push({a:getUser(),t:t,ts:Date.now()});
+  inp.value='';
+  localStorage.setItem(NKEY,JSON.stringify(notes));
+  document.getElementById('dthread').innerHTML=renderThread(id); updateBadge(id); pushRemote();
+}
+document.getElementById('dsend').onclick=drawerAdd;
+document.getElementById('dcmt').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); drawerAdd(); } });
+document.getElementById('dthread').addEventListener('click',function(e){
+  const cd=e.target.closest('.cdel'); if(!cd) return;
+  const id=drawer.dataset.id, ix=+cd.dataset.ix;
+  if(!Array.isArray(notes[id])||!notes[id][ix]) return;
+  if(!confirm('Apagar este comentário?')) return;
+  notes[id].splice(ix,1); localStorage.setItem(NKEY,JSON.stringify(notes));
+  document.getElementById('dthread').innerHTML=renderThread(id); updateBadge(id); pushRemote();
+});
+document.getElementById('ddelete').onclick=function(){
+  const id=drawer.dataset.id; if(!id) return; const m=taskMeta[id]||{};
+  if(!confirm('Apagar esta tarefa? Isso remove para todos.')) return;
+  if(m.kind==='custom'){ customTasks=customTasks.filter(x=>x.id!==id); delete state[id]; delete notes[id]; saveCustom(); localStorage.setItem(KEY,JSON.stringify(state)); localStorage.setItem(NKEY,JSON.stringify(notes)); renderCustom(); }
+  else { if(hidden.indexOf(id)<0) hidden.push(id); saveHidden(); var cb=document.querySelector('input[data-id="'+id+'"]'); var li=cb?cb.closest('li'):null; if(li) li.remove(); }
+  closeDrawer(); refresh(); updateWFStatus(); pushRemote();
+};
+document.getElementById('cfgnamesave').onclick=function(){ var v=document.getElementById('cfgname').value.trim(); if(v){ localStorage.setItem('docstage_user',v); alert('Nome salvo: '+v); } };
+document.getElementById('cfgname').value=localStorage.getItem('docstage_user')||'';
+
+renderCustom(); refresh();
+
+/* ===== Sincronização compartilhada (Supabase) ===== */
+const SYNC={ url:"https://muffvyvzhxooggwnazku.supabase.co", anon:"sb_publishable_z0GM0co6Bk68_WVM78Uvlg_LCAQPbSh" };
+const ROW='docstage';
+let pushTimer=null;
+function hdr(extra){ return Object.assign({apikey:SYNC.anon,Authorization:'Bearer '+SYNC.anon,'Content-Type':'application/json'}, extra||{}); }
+function applyRemote(rec){
+  if(!rec) return;
+  state = rec.checklist || {};
+  notes = rec.notes || {};
+  document.querySelectorAll('#app input[type=checkbox]').forEach(cb=>{
+    if(cb.disabled) return;
+    const on=!!state[cb.dataset.id];
+    cb.checked=on; cb.closest('li').classList.toggle('done',on);
+  });
+  normalizeNotes();
+  document.querySelectorAll('#app .cbadge').forEach(function(b){ var iid=b.dataset.badge; var n=Array.isArray(notes[iid])?notes[iid].length:0; b.textContent=n?'💬 '+n:''; });
+  if(drawer && drawer.classList.contains('open')){ var did=drawer.dataset.id; var dinp=document.getElementById('dcmt'); if(!(dinp&&document.activeElement===dinp)){ document.getElementById('dthread').innerHTML=renderThread(did); } }
+  localStorage.setItem(KEY,JSON.stringify(state));
+  localStorage.setItem(NKEY,JSON.stringify(notes));
+  if(Array.isArray(rec.hidden)){ hidden=rec.hidden; saveHidden(); document.querySelectorAll('#app input[type=checkbox]').forEach(function(cb){ if(cb.dataset.id && cb.dataset.id.charAt(0)==='i'){ var li=cb.closest('li'); if(li) li.style.display = hidden.indexOf(cb.dataset.id)>=0?'none':''; } }); }
+  if(Array.isArray(rec.custom)){ customTasks=rec.custom; saveCustom(); renderCustom(); }
+  refresh(); updateWFStatus();
+}
+function setSyncOk(ok){
+  var _si=document.getElementById('syncind'), _se=document.getElementById('syncerr');
+  if(_si) _si.style.display = ok?'inline':'none';
+  if(_se) _se.style.display = ok?'none':'inline';
+}
+async function pullRemote(){
+  if(!SYNC.url||!SYNC.anon) return;
+  try{
+    const r=await fetch(SYNC.url+'/rest/v1/sync?id=eq.'+ROW+'&select=data',{headers:hdr()});
+    if(!r.ok){ setSyncOk(false); return; }
+    const rows=await r.json();
+    if(rows && rows[0] && rows[0].data && (rows[0].data.checklist||rows[0].data.notes)) applyRemote(rows[0].data);
+    else pushNow();
+    setSyncOk(true);
+  }catch(e){ setSyncOk(false); }
+}
+async function pushNow(){
+  if(!SYNC.url||!SYNC.anon) return;
+  try{
+    const r=await fetch(SYNC.url+'/rest/v1/sync?on_conflict=id',{method:'POST',headers:hdr({Prefer:'resolution=merge-duplicates,return=minimal'}),body:JSON.stringify({id:ROW,data:{checklist:state,notes:notes,custom:customTasks,hidden:hidden}})});
+    setSyncOk(r.ok);
+  }catch(e){ setSyncOk(false); }
+}
+function pushRemote(){ if(!SYNC.url) return; clearTimeout(pushTimer); pushTimer=setTimeout(pushNow,900); }
+if(SYNC.url && SYNC.anon){
+  pullRemote(); setInterval(pullRemote,6000);
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden) pullRemote(); });
+  window.addEventListener('online',pullRemote);
+}
+
+</script>
